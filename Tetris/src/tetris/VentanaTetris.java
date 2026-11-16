@@ -104,6 +104,16 @@ public class VentanaTetris extends JPanel {
         g.setFont(new Font("Arial", Font.BOLD, 14));
         g.drawString("Puntos: " + estado.getPuntos() + "  Lineas: " + estado.getLineas() + "  Nivel: " + estado.getNivel(), 10, 20);
 
+        String modo = motor.getModoActual();
+        if ("Asistido".equals(modo)) {
+            g.setColor(Color.GREEN);
+        } else if ("Desafiante".equals(modo)) {
+            g.setColor(Color.ORANGE);
+        } else {
+            g.setColor(Color.WHITE);
+        }
+        g.drawString("Modo: " + modo, 10, 40);
+
         if (estado.isTerminado()) {
             g.setColor(Color.RED);
             g.setFont(new Font("Arial", Font.BOLD, 24));

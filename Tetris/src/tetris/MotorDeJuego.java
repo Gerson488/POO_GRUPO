@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package tetris;
 
 public class MotorDeJuego {
@@ -9,15 +5,20 @@ public class MotorDeJuego {
     private Figura figuraActual;
     private EstadoJuego estado;
     private GeneradorFiguras generador;
+    private MonitorTablero monitor;
+    private String modoActual;
 
-    public MotorDeJuego(GeneradorFiguras generador) {
-        this.generador = generador;
+    public MotorDeJuego(GeneradorFiguras generadorInicial) {
+        this.generador = generadorInicial;
+        this.monitor = new MonitorTablero();
+        this.modoActual = "Normal";
         reiniciar();
     }
 
     public void reiniciar() {
         this.tablero = new Tablero();
         this.estado = new EstadoJuego();
+        this.modoActual = "Normal";
         this.figuraActual = generador.siguienteFigura(tablero, estado.getNivel());
     }
 
@@ -63,9 +64,33 @@ public class MotorDeJuego {
             int borradas = tablero.eliminarLineasCompletas();
             estado.registrarLineas(borradas);
 
+            ajustarEstrategia();
+
             figuraActual = generador.siguienteFigura(tablero, estado.getNivel());
             if (!tablero.figuraCabe(figuraActual)) {
                 estado.setTerminado(true);
+            }
+        }
+    }
+
+    private void ajustarEstrategia() {
+        int altura = monitor.calcularAlturaMaxima(tablero);
+        int huecos = monitor.contarHuecos(tablero);
+
+        if (altura >= 12 || huecos >= 6) {
+            if (!"Asistido".equals(modoActual)) {
+                setGenerador(new GeneradorGeneroso());
+                modoActual = "Asistido";
+            }
+        } else if (altura <= 4 && huecos == 0 && estado.getNivel() >= 2) {
+            if (!"Desafiante".equals(modoActual)) {
+                setGenerador(new GeneradorDesafiante());
+                modoActual = "Desafiante";
+            }
+        } else {
+            if (!"Normal".equals(modoActual)) {
+                setGenerador(new GeneradorBolsa());
+                modoActual = "Normal";
             }
         }
     }
@@ -77,4 +102,5 @@ public class MotorDeJuego {
     public Tablero getTablero() { return tablero; }
     public Figura getFiguraActual() { return figuraActual; }
     public EstadoJuego getEstado() { return estado; }
+    public String getModoActual() { return modoActual; }
 }
