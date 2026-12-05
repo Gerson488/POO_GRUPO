@@ -13,8 +13,8 @@ public class FiguraZ extends Figura {
         super(fila, columna, "ROJO");
     }
 
-    // X X         <- fila -1
-    //   + X       <- fila 0
+    // X X         <-- fila -1
+    //   + X       <-- fila 0
     @Override
     public List<Celda> obtenerForma() {
         return Arrays.asList(new Celda(-1, -1), new Celda(-1, 0),
