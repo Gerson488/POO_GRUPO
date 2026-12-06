@@ -1,17 +1,12 @@
 package tetris;
 
-import javax.swing.JFrame;
+import javax.swing.SwingUtilities;
 
 public class Tetris {
     public static void main(String[] args) {
-        JFrame marco = new JFrame("Tetris");
-        VentanaTetris panel = new VentanaTetris();
-        marco.add(panel);
-        marco.pack();
-        marco.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        marco.setLocationRelativeTo(null);
-        marco.setVisible(true);
-        panel.requestFocusInWindow();
-        
+        SwingUtilities.invokeLater(() -> {
+            MenuEntrada menu = new MenuEntrada();
+            menu.setVisible(true);
+        });
     }
 }

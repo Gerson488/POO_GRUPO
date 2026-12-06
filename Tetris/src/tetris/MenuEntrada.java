@@ -25,24 +25,22 @@ import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableModel;
 
 public class MenuEntrada extends JFrame {
-    private final DefaultTableModel modeloEstadisticas;
+    private final ControlAudioTetris audioMenu = new ControlAudioTetris();
 
     public MenuEntrada() {
         setTitle("Tetris - Inicio");
-        setSize(520, 430);
+        setSize(430, 220);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout(10, 10));
 
         JLabel titulo = new JLabel("TETRIS", SwingConstants.CENTER);
         titulo.setFont(new Font("Arial", Font.BOLD, 24));
-        titulo.setBorder(BorderFactory.createEmptyBorder(14, 10, 4, 10));
+        titulo.setBorder(BorderFactory.createEmptyBorder(16, 10, 4, 10));
         add(titulo, BorderLayout.NORTH);
 
-        JPanel centro = new JPanel(new BorderLayout(8, 12));
-        centro.setBorder(BorderFactory.createEmptyBorder(6, 20, 14, 20));
-
         JPanel botones = new JPanel(new GridLayout(1, 3, 10, 10));
+        botones.setBorder(BorderFactory.createEmptyBorder(18, 20, 24, 20));
 
         JButton btnJugar = new JButton("Jugar");
         btnJugar.setFont(new Font("Arial", Font.BOLD, 13));
@@ -52,45 +50,33 @@ public class MenuEntrada extends JFrame {
         btnCrearNivel.setFont(new Font("Arial", Font.BOLD, 13));
         btnCrearNivel.addActionListener(e -> abrirCreadorNivel());
 
-        JButton btnActualizarStats = new JButton("Estadísticas");
-        btnActualizarStats.setFont(new Font("Arial", Font.BOLD, 13));
-        btnActualizarStats.addActionListener(e -> cargarEstadisticasEnTabla());
+        JButton btnEstadisticas = new JButton("Estadísticas");
+        btnEstadisticas.setFont(new Font("Arial", Font.BOLD, 13));
+        btnEstadisticas.addActionListener(e -> abrirVentanaEstadisticas());
 
         botones.add(btnJugar);
         botones.add(btnCrearNivel);
-        botones.add(btnActualizarStats);
+        botones.add(btnEstadisticas);
 
+        add(botones, BorderLayout.CENTER);
+
+        audioMenu.iniciarMusicaMenu();
+    }
+
+    private void abrirVentanaEstadisticas() {
         String[] columnas = {"#", "NOMBRE", "PUNTOS", "NIVEL", "LINEAS"};
-        modeloEstadisticas = new DefaultTableModel(columnas, 0) {
+        DefaultTableModel modelo = new DefaultTableModel(columnas, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
             }
         };
 
-        JTable tablaStats = new JTable(modeloEstadisticas);
-        tablaStats.setRowHeight(22);
-        tablaStats.getTableHeader().setReorderingAllowed(false);
-
-        JScrollPane panelTabla = new JScrollPane(tablaStats);
-        panelTabla.setBorder(BorderFactory.createTitledBorder("Estadísticas"));
-        panelTabla.setPreferredSize(new Dimension(460, 210));
-
-        centro.add(botones, BorderLayout.NORTH);
-        centro.add(panelTabla, BorderLayout.CENTER);
-        add(centro, BorderLayout.CENTER);
-
-        cargarEstadisticasEnTabla();
-    }
-
-    private void cargarEstadisticasEnTabla() {
-        modeloEstadisticas.setRowCount(0);
         EstadisticasTetris stats = new EstadisticasTetris();
         List<EstadisticasTetris.Registro> top = stats.getTopRegistros();
-
         for (int i = 0; i < top.size(); i++) {
             EstadisticasTetris.Registro r = top.get(i);
-            modeloEstadisticas.addRow(new Object[]{
+            modelo.addRow(new Object[]{
                     i + 1,
                     r.nombre,
                     r.puntos,
@@ -98,6 +84,20 @@ public class MenuEntrada extends JFrame {
                     r.lineas
             });
         }
+
+        JTable tablaStats = new JTable(modelo);
+        tablaStats.setRowHeight(24);
+        tablaStats.getTableHeader().setReorderingAllowed(false);
+
+        JScrollPane scroll = new JScrollPane(tablaStats);
+        scroll.setPreferredSize(new Dimension(420, 210));
+
+        JDialog dialogo = new JDialog(this, "Estadísticas", true);
+        dialogo.setLayout(new BorderLayout(8, 8));
+        dialogo.add(scroll, BorderLayout.CENTER);
+        dialogo.pack();
+        dialogo.setLocationRelativeTo(this);
+        dialogo.setVisible(true);
     }
 
     private void abrirCreadorNivel() {
@@ -195,6 +195,7 @@ public class MenuEntrada extends JFrame {
     }
 
     private void iniciarJuego(ConfiguracionNivel config) {
+        audioMenu.detenerMusica();
         dispose();
         JFrame marco = new JFrame("Tetris");
         VentanaTetris panel = new VentanaTetris(config);

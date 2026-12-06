@@ -3,10 +3,12 @@ package tetris;
 public class MotorDeJuego {
     private Tablero tablero;
     private Figura figuraActual;
+    private Figura siguienteFigura;
     private EstadoJuego estado;
     private GeneradorFiguras generador;
     private MonitorTablero monitor;
     private String modoActual;
+    private ConfiguracionNivel configuracionPersonalizada;
 
     public MotorDeJuego(GeneradorFiguras generadorInicial) {
         this.generador = generadorInicial;
@@ -15,11 +17,28 @@ public class MotorDeJuego {
         reiniciar();
     }
 
+    public MotorDeJuego(ConfiguracionNivel config) {
+        this.configuracionPersonalizada = config;
+        this.generador = new GeneradorConfigurado(config);
+        this.monitor = new MonitorTablero();
+        this.modoActual = config.isPersonalizado() ? "Personalizado" : "Normal";
+        reiniciar();
+    }
+
     public void reiniciar() {
         this.tablero = new Tablero();
         this.estado = new EstadoJuego();
-        this.modoActual = "Normal";
+        if (configuracionPersonalizada != null && configuracionPersonalizada.isPersonalizado()) {
+            this.generador = new GeneradorConfigurado(configuracionPersonalizada);
+            this.modoActual = "Personalizado";
+        } else {
+            if (this.generador == null) {
+                this.generador = new GeneradorBolsa();
+            }
+            this.modoActual = "Normal";
+        }
         this.figuraActual = generador.siguienteFigura(tablero, estado.getNivel());
+        this.siguienteFigura = generador.siguienteFigura(tablero, estado.getNivel());
     }
 
     public void procesarAccion(int accion) {
@@ -66,7 +85,12 @@ public class MotorDeJuego {
 
             ajustarEstrategia();
 
-            figuraActual = generador.siguienteFigura(tablero, estado.getNivel());
+            if (siguienteFigura == null) {
+                siguienteFigura = generador.siguienteFigura(tablero, estado.getNivel());
+            }
+            figuraActual = siguienteFigura;
+            siguienteFigura = generador.siguienteFigura(tablero, estado.getNivel());
+
             if (!tablero.figuraCabe(figuraActual)) {
                 estado.setTerminado(true);
             }
@@ -74,6 +98,11 @@ public class MotorDeJuego {
     }
 
     private void ajustarEstrategia() {
+        if (configuracionPersonalizada != null && configuracionPersonalizada.isPersonalizado()) {
+            modoActual = "Personalizado";
+            return;
+        }
+
         int altura = monitor.calcularAlturaMaxima(tablero);
         int huecos = monitor.contarHuecos(tablero);
 
@@ -101,6 +130,7 @@ public class MotorDeJuego {
 
     public Tablero getTablero() { return tablero; }
     public Figura getFiguraActual() { return figuraActual; }
+    public Figura getSiguienteFigura() { return siguienteFigura; }
     public EstadoJuego getEstado() { return estado; }
     public String getModoActual() { return modoActual; }
 }
