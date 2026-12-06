@@ -1,0 +1,1 @@
+package tetris.pluginapi; import java.lang.annotation.*; @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.TYPE) public @interface PluginInfo { String id(); String nombre(); String version() default "1.0"; }
