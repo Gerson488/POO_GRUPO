@@ -1,6 +1,11 @@
 package tetris.launcher;
 
 import tetris.*;
+import tetris.persistence.RegistroPartida;
+import tetris.persistence.RepositorioPartidas;
+import java.io.IOException;
+import java.time.LocalDateTime;
+import javax.swing.JOptionPane;
 
 import java.awt.Color;
 import java.awt.Dimension;
@@ -16,9 +21,18 @@ import javax.swing.JPanel;
 public class VentanaTetris extends JPanel {
     private static final int TAM = 30;
     private MotorDeJuego motor;
+    private final RepositorioPartidas repositorio = new RepositorioPartidas();
+    private boolean partidaRegistrada = false;
+    private String jugador = "Jugador";
+    private int mejorPuntaje = 0;
 
     public VentanaTetris() {
-        this.motor = new MotorDeJuego(new GeneradorBolsa());
+        this.motor = new MotorDeJuego(CargadorPlugins.cargarGenerador());
+        try {
+            mejorPuntaje = repositorio.mejores(1).stream().mapToInt(RegistroPartida::puntos).findFirst().orElse(0);
+        } catch (IOException ex) {
+            System.err.println("No se pudieron leer los récords: " + ex.getMessage());
+        }
         setPreferredSize(new Dimension(Tablero.COLUMNAS * TAM, Tablero.FILAS * TAM));
         setFocusable(true);
 
@@ -33,14 +47,30 @@ public class VentanaTetris extends JPanel {
             @Override
             public void actionPerformed(ActionEvent e) {
                 motor.avanzarTick();
+                registrarSiTermino();
                 repaint();
             }
         }).start();
     }
 
+
+    private void registrarSiTermino() {
+        if (!motor.getEstado().isTerminado() || partidaRegistrada) return;
+        partidaRegistrada = true;
+        EstadoJuego e = motor.getEstado();
+        try {
+            repositorio.guardar(new RegistroPartida(LocalDateTime.now(), jugador, e.getPuntos(), e.getLineas(), e.getNivel()));
+            if (e.getPuntos() > mejorPuntaje) mejorPuntaje = e.getPuntos();
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(this, "No se pudo guardar la partida: " + ex.getMessage(),
+                    "Error de persistencia", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
     private void teclaPresionada(int tecla) {
         if (motor.getEstado().isTerminado() && tecla == KeyEvent.VK_R) {
             motor.reiniciar();
+            partidaRegistrada = false;
             repaint();
             return;
         }
@@ -105,6 +135,7 @@ public class VentanaTetris extends JPanel {
         g.setColor(Color.WHITE);
         g.setFont(new Font("Arial", Font.BOLD, 14));
         g.drawString("Puntos: " + estado.getPuntos() + "  Lineas: " + estado.getLineas() + "  Nivel: " + estado.getNivel(), 10, 20);
+        g.drawString("Récord: " + mejorPuntaje, 10, 60);
 
         String modo = motor.getModoActual();
         if ("Asistido".equals(modo)) {
