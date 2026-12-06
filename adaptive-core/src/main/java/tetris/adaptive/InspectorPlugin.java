@@ -1,0 +1,4 @@
+package tetris.adaptive;
+import java.lang.reflect.*;import java.lang.annotation.Annotation;import java.util.*;
+/** Reflection caps. 1 y 2: inspección de clase, métodos, campos, modificadores y anotaciones. */
+public final class InspectorPlugin {private InspectorPlugin(){} public static List<String> describir(Class<?> tipo){List<String> r=new ArrayList<>();r.add("Clase: "+tipo.getName());for(Method m:tipo.getDeclaredMethods())r.add("Método: "+m.getName()+" / "+Modifier.toString(m.getModifiers()));for(Field f:tipo.getDeclaredFields())r.add("Campo: "+f.getName()+" / "+Modifier.toString(f.getModifiers()));for(Annotation a:tipo.getAnnotations())r.add("Anotación: "+a.annotationType().getSimpleName());return List.copyOf(r);} public static Object invocar(Object o,String nombre,Class<?>[] tipos,Object...args)throws ReflectiveOperationException{return o.getClass().getMethod(nombre,tipos).invoke(o,args);}}

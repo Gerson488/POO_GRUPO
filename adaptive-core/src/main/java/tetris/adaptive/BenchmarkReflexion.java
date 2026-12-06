@@ -1,0 +1,4 @@
+package tetris.adaptive;
+import java.lang.reflect.Method;
+/** Benchmark didáctico cap. 9: llamada directa frente a Method.invoke. */
+public final class BenchmarkReflexion {public static class Operacion{public int sumar(int a,int b){return a+b;}}public static void main(String[] args)throws Exception{Operacion o=new Operacion();Method m=Operacion.class.getMethod("sumar",int.class,int.class);int n=500000,s=0;long t=System.nanoTime();for(int i=0;i<n;i++)s+=o.sumar(i,1);long directa=System.nanoTime()-t;t=System.nanoTime();for(int i=0;i<n;i++)s+=(int)m.invoke(o,i,1);long reflectiva=System.nanoTime()-t;System.out.printf("Directa: %d ns; Reflection: %d ns; checksum=%d%n",directa,reflectiva,s);System.out.println("Microbenchmark orientativo; el calentamiento JIT y la Ley de Amdahl afectan la medición.");}}

@@ -1,0 +1,4 @@
+package tetris.adaptive;
+import java.lang.reflect.*;import java.util.concurrent.atomic.LongAdder;import tetris.pluginapi.GeneradorPlugin;
+/** Proxy dinámico (Reflection cap. 4) que registra llamadas sin modificar el plugin. */
+public final class ProxyRegistro implements InvocationHandler {private final Object destino;private final LongAdder llamadas=new LongAdder();private ProxyRegistro(Object d){destino=d;}public static GeneradorPlugin envolver(GeneradorPlugin p){return (GeneradorPlugin)Proxy.newProxyInstance(p.getClass().getClassLoader(),new Class<?>[]{GeneradorPlugin.class},new ProxyRegistro(p));}public Object invoke(Object proxy,Method m,Object[] a)throws Throwable{if(m.getName().equals("siguienteFigura"))llamadas.increment();try{return m.invoke(destino,a);}catch(InvocationTargetException e){throw e.getCause();}}public long totalLlamadas(){return llamadas.sum();}}
