@@ -1,0 +1,8 @@
+flowchart TD
+  L[launcher / Swing] --> D[domain]
+  L --> A[adaptive-core]
+  A --> API[plugin-api]
+  PJ[plugins-java] --> API
+  PS[plugins-scala] --> API
+  L --> P[persistence / JDBC SQLite]
+  API --> D
