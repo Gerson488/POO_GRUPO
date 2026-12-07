@@ -19,8 +19,14 @@ class RepositorioJDBCTest {
     }
 
     @Test void rechazaLimiteInvalido() throws Exception {
-        try (RepositorioJDBC repo = new RepositorioJDBC(temp.resolve("partidas.sqlite"))) {
+        try (RepositorioJDBC repo = new RepositorioJDBC(temp.resolve("db/partidas.sqlite"))) {
             assertThrows(IllegalArgumentException.class, () -> repo.mejoresPuntajes(0));
+        }
+    }
+
+    @Test void retornaListaVaciaCuandoNoHayPartidas() throws Exception {
+        try (RepositorioJDBC repo = new RepositorioJDBC(temp.resolve("db/vacia.sqlite"))) {
+            assertTrue(repo.mejoresPuntajes(5).isEmpty());
         }
     }
 }
