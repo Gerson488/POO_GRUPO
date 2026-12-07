@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Objects;
 
-/** Registro inmutable de una partida finalizada >:3 */
+/** Registro inmutable de una partida finalizada. */
 public record RegistroPartida(LocalDateTime fecha, String jugador, int puntos, int lineas, int nivel) {
     private static final DateTimeFormatter FORMATO = DateTimeFormatter.ISO_LOCAL_DATE_TIME;
 
